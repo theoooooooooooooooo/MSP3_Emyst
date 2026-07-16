@@ -1,0 +1,44 @@
+services:
+  # Service Symfony (FrankenPHP) - Projet Emyst - PRODUCTION
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: emyst_prod_app
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    depends_on:
+      - mysql
+    networks:
+      - web        # réseau externe partagé, utilisé par Nginx Proxy Manager
+      - internal    # réseau privé pour parler à MySQL
+
+  # Service MySQL - Projet Emyst - PRODUCTION
+  mysql:
+    image: mysql:8.0
+    container_name: emyst_prod_db
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
+      - MYSQL_DATABASE=${MYSQL_DATABASE}
+      - MYSQL_USER=${MYSQL_USER}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+    volumes:
+      - prod_mysql_data:/var/lib/mysql
+    networks:
+      - internal
+    # Pas de "ports:" exposés ici volontairement : MySQL ne doit être
+    # joignable que depuis le conteneur app, jamais depuis l'extérieur.
+
+volumes:
+  prod_mysql_data:
+    name: emyst_prod_mysql_data
+
+networks:
+  web:
+    external: true   # réseau Docker déjà créé pour Nginx Proxy Manager
+  internal:
+    driver: bridge
