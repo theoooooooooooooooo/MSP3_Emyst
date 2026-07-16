@@ -1,3 +1,4 @@
+name: emyst_prod
 services:
   # Service Symfony (FrankenPHP) - Projet Emyst - PRODUCTION
   app:
@@ -32,9 +33,9 @@ services:
       - internal
     # Pas de "ports:" exposés ici volontairement : MySQL ne doit être
     # joignable que depuis le conteneur app, jamais depuis l'extérieur.
-
 volumes:
   prod_mysql_data:
+    external: true
     name: emyst_prod_mysql_data
 
 networks:
